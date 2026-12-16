@@ -1,57 +1,62 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import Keycloak from 'keycloak-js';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet],
   template: `
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
-      <div class="container">
-        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
-          <i class="bi bi-shield-lock-fill fs-4"></i> ECOM APP
-        </a>
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/products" routerLinkActive="active">
-              <i class="bi bi-box-seam"></i> Products
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/orders" routerLinkActive="active">
-              <i class="bi bi-cart3"></i> Orders
-            </a>
-          </li>
-        </ul>
-        <div class="d-flex align-items-center gap-2">
-          @if (isAuthenticated()) {
-            <span class="text-white-50 small d-none d-md-inline">
-              <i class="bi bi-person-circle"></i> {{ username }}
-            </span>
-            @if (isAdmin()) {
-              <span class="badge rounded-pill text-bg-warning">ADMIN</span>
-            } @else {
-              <span class="badge rounded-pill text-bg-info">USER</span>
-            }
-            <button class="btn btn-outline-light btn-sm" (click)="logout()">
-              <i class="bi bi-box-arrow-right"></i> Logout
-            </button>
-          } @else {
-            <button class="btn btn-outline-light btn-sm" (click)="login()">
-              <i class="bi bi-box-arrow-in-right"></i> Login
-            </button>
-          }
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/">Navbar</a>
+        <div class="collapse navbar-collapse show">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="/">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link disabled" aria-disabled="true">Customers</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/orders">Orders</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/products">Products</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Dropdown
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#">Action</a></li>
+                <li><a class="dropdown-item" href="#">Another action</a></li>
+              </ul>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link disabled" aria-disabled="true">Disabled</a>
+            </li>
+          </ul>
+          <ul class="navbar-nav">
+            <li class="nav-item dropdown">
+              @if (isAuthenticated()) {
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  {{ username }}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" (click)="logout()">Logout</a></li>
+                </ul>
+              } @else {
+                <a class="nav-link" (click)="login()" style="cursor: pointer">Login</a>
+              }
+            </li>
+          </ul>
         </div>
       </div>
     </nav>
 
-    <main class="container py-4">
+    <div class="container-fluid py-3">
       <router-outlet></router-outlet>
-    </main>
-
-    <footer class="border-top mt-5 py-4 text-center text-muted small bg-white">
-      Keycloak 26 · Spring Boot 3 · Angular 21 &mdash; OAuth2 / OpenID Connect demo
-    </footer>
+    </div>
   `,
 })
 export class App {
@@ -64,10 +69,6 @@ export class App {
 
   isAuthenticated(): boolean {
     return this.keycloak.authenticated ?? false;
-  }
-
-  isAdmin(): boolean {
-    return this.keycloak.hasRealmRole('admin');
   }
 
   login(): void {

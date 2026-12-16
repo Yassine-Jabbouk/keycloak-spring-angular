@@ -7,7 +7,8 @@ import { createAuthGuard, type AuthGuardData } from 'keycloak-angular';
 
 /**
  * Route guard built with keycloak-angular's createAuthGuard.
- * Unauthenticated users are redirected to Keycloak login.
+ * Unauthenticated users are redirected to the Keycloak login page;
+ * authenticated users need the roles listed in route data.role.
  */
 export const requireUser = createAuthGuard<CanActivateFn>(async (
   route: ActivatedRouteSnapshot,
@@ -15,10 +16,7 @@ export const requireUser = createAuthGuard<CanActivateFn>(async (
   authData: AuthGuardData
 ) => {
   if (!authData.authenticated) {
-    const keycloak = authData.keycloak;
-    if (keycloak) {
-      await keycloak.login({ redirectUri: window.location.origin + '/' });
-    }
+    await authData.keycloak.login({ redirectUri: window.location.origin + '/' });
     return false;
   }
 
