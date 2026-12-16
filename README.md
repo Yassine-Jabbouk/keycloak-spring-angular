@@ -68,8 +68,13 @@ npm start
 
 ## Screenshots
 
-- Frontend: `screenshots/frontend.png`
-- Keycloak admin console: `screenshots/keycloak.png`
+| Page | Screenshot |
+|---|---|
+| Home | ![Home](screenshots/home.jpg) |
+| Products | ![Products](screenshots/products.jpg) |
+| Orders | ![Orders](screenshots/orders.jpg) |
+| Order details | ![Order details](screenshots/order-details.jpg) |
+| Keycloak login | ![Keycloak login](screenshots/keycloak-login.jpg) |
 
 ## Project structure
 
