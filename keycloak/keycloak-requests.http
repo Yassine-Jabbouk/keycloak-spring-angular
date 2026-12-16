@@ -1,0 +1,56 @@
+# Follow-along HTTP requests from "Getting Started with OAuth2 and OIDC with Keycloak"
+# Run with IntelliJ HTTP Client or VS Code REST Client extension.
+# Setup is complete: realm=bdcc, client=app-test (confidential), user1/user2 password=1234.
+
+@host = http://localhost:8080
+@realm = bdcc
+@clientId = app-test
+@clientSecret = q4hhtNaddEyiQ9Rcn1nBNKKyuWlMLcW2xK6kY88Ip7La1FU7ebqngnmjFEiTH1vSR1Eq29OJRLxY6HNF3W1ion
+# user1 has CONFIGURE_TOTP required action (video's 2FA step), so use user2 for plain token requests.
+@username = user2
+@password = 1234
+@tokenEndpoint = {{host}}/realms/{{realm}}/protocol/openid-connect/token
+
+# 1. Discovery document (Realm Settings -> OpenID Connect Endpoint Configuration)
+GET {{host}}/realms/{{realm}}/.well-known/openid-configuration
+Accept: application/json
+
+###
+
+# 2. Password grant (grant_type=password)
+# IMPORTANT: the video enables "Client authentication" later, so client_secret is required here too.
+POST {{tokenEndpoint}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&username={{username}}&password={{password}}&client_id={{clientId}}&client_secret={{clientSecret}}
+
+###
+
+# 3. Refresh token grant (grant_type=refresh_token)
+# Paste the refresh_token from request 2 here (valid 1800s by default).
+@refreshToken = PASTE_REFRESH_TOKEN_FROM_REQUEST_2_HERE
+
+POST {{tokenEndpoint}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token&refresh_token={{refreshToken}}&client_id={{clientId}}&client_secret={{clientSecret}}
+
+###
+
+# 4. Client credentials grant (grant_type=client_credentials)
+POST {{tokenEndpoint}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id={{clientId}}&client_secret={{clientSecret}}
+
+###
+
+# 5. Authorization-code login page (what a frontend would redirect to)
+GET {{host}}/realms/{{realm}}/protocol/openid-connect/auth?client_id={{clientId}}&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2F&response_type=code&scope=openid&state=demo
+Accept: text/html
+
+###
+
+# 6. Decode the access_token / refresh_token at https://jwt.io
+# Access token: RS256, contains exp, iss, aud, sub, realm_access.roles, given_name, family_name, email
+# Refresh token: HMAC (HS512), only identity/expiry - used only to obtain new tokens.
