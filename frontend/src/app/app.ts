@@ -6,45 +6,52 @@ import Keycloak from 'keycloak-js';
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-      <div class="container-fluid px-4">
-        <a class="navbar-brand fw-bold" href="/">
-          <i class="bi bi-shield-lock"></i> ECOM APP
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
+      <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+          <i class="bi bi-shield-lock-fill fs-4"></i> ECOM APP
         </a>
-        <div class="collapse navbar-collapse show">
-          <ul class="navbar-nav me-auto">
-            <li class="nav-item">
-              <a class="nav-link" routerLink="/products" routerLinkActive="active">Products</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" routerLink="/orders" routerLinkActive="active">Orders</a>
-            </li>
-          </ul>
-          <div class="d-flex align-items-center gap-2">
-            @if (isAuthenticated()) {
-              <span class="text-white-50 small">
-                <i class="bi bi-person-circle"></i> {{ username }}
-              </span>
-              @if (isAdmin()) {
-                <span class="badge text-bg-warning">ADMIN</span>
-              } @else {
-                <span class="badge text-bg-info">USER</span>
-              }
-              <button class="btn btn-outline-light btn-sm" (click)="logout()">
-                <i class="bi bi-box-arrow-right"></i> Logout
-              </button>
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/products" routerLinkActive="active">
+              <i class="bi bi-box-seam"></i> Products
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/orders" routerLinkActive="active">
+              <i class="bi bi-cart3"></i> Orders
+            </a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          @if (isAuthenticated()) {
+            <span class="text-white-50 small d-none d-md-inline">
+              <i class="bi bi-person-circle"></i> {{ username }}
+            </span>
+            @if (isAdmin()) {
+              <span class="badge rounded-pill text-bg-warning">ADMIN</span>
             } @else {
-              <button class="btn btn-outline-light btn-sm" (click)="login()">
-                <i class="bi bi-box-arrow-in-right"></i> Login
-              </button>
+              <span class="badge rounded-pill text-bg-info">USER</span>
             }
-          </div>
+            <button class="btn btn-outline-light btn-sm" (click)="logout()">
+              <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+          } @else {
+            <button class="btn btn-outline-light btn-sm" (click)="login()">
+              <i class="bi bi-box-arrow-in-right"></i> Login
+            </button>
+          }
         </div>
       </div>
     </nav>
+
     <main class="container py-4">
       <router-outlet></router-outlet>
     </main>
+
+    <footer class="border-top mt-5 py-4 text-center text-muted small bg-white">
+      Keycloak 26 · Spring Boot 3 · Angular 21 &mdash; OAuth2 / OpenID Connect demo
+    </footer>
   `,
 })
 export class App {

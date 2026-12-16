@@ -29,46 +29,89 @@ interface Order {
       <h2 class="mb-0"><i class="bi bi-receipt"></i> Order details</h2>
     </div>
 
-    <p class="text-muted" *ngIf="!order">Loading...</p>
+    @if (loading) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-muted mt-2 mb-0">Loading order...</p>
+      </div>
+    } @else if (error) {
+      <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> {{ error }}</div>
+    } @else if (order) {
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold">
+              <i class="bi bi-info-circle"></i> Order information
+            </div>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="text-muted">ID</span>
+                <span class="badge text-bg-secondary">{{ order.id }}</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="text-muted">Date</span>
+                <span>{{ order.date | date: 'dd/MM/yyyy' }}</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="text-muted">State</span>
+                <span
+                  class="badge"
+                  [ngClass]="{
+                    'text-bg-warning': order.state === 'PENDING',
+                    'text-bg-success': order.state === 'CONFIRMED',
+                    'text-bg-danger': order.state === 'CANCELLED'
+                  }">
+                  {{ order.state }}
+                </span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span class="text-muted">Items</span>
+                <span>{{ order.productItems.length }}</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between bg-body-tertiary">
+                <span class="fw-semibold">Total</span>
+                <span class="fw-bold text-success">{{ getTotalOrder(order) | number: '1.2-2' }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
 
-    @if (order) {
-      <ul class="list-group mb-3 shadow-sm">
-        <li class="list-group-item"><b>ID:</b> {{ order.id }}</li>
-        <li class="list-group-item"><b>Date:</b> {{ order.date | date: 'dd/MM/yyyy' }}</li>
-        <li class="list-group-item">
-          <b>State:</b>
-          <span class="badge text-bg-secondary">{{ order.state }}</span>
-        </li>
-      </ul>
-
-      <div class="card shadow-sm">
-        <div class="card-body p-0">
-          <table class="table table-bordered align-middle mb-0">
-            <thead class="table-dark">
-              <tr>
-                <th>Product</th>
-                <th>Product ID</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let item of order.productItems">
-                <td>{{ item.product?.name || item.productId }}</td>
-                <td><span class="badge text-bg-secondary">{{ item.productId }}</span></td>
-                <td>{{ item.price | number: '1.2-2' }}</td>
-                <td>{{ item.quantity }}</td>
-                <td>{{ item.price * item.quantity | number: '1.2-2' }}</td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr class="table-active">
-                <td colspan="4" class="text-end fw-bold">Total</td>
-                <td class="fw-bold">{{ getTotalOrder(order) | number: '1.2-2' }}</td>
-              </tr>
-            </tfoot>
-          </table>
+        <div class="col-lg-8">
+          <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold">
+              <i class="bi bi-list-check"></i> Product items
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-dark">
+                    <tr>
+                      <th>Product</th>
+                      <th>Product ID</th>
+                      <th class="text-end">Price</th>
+                      <th class="text-end">Quantity</th>
+                      <th class="text-end">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of order.productItems">
+                      <td class="fw-semibold">{{ item.product?.name || item.productId }}</td>
+                      <td><span class="badge text-bg-secondary">{{ item.productId }}</span></td>
+                      <td class="text-end">{{ item.price | number: '1.2-2' }}</td>
+                      <td class="text-end">{{ item.quantity }}</td>
+                      <td class="text-end">{{ item.price * item.quantity | number: '1.2-2' }}</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr class="table-active">
+                      <td colspan="4" class="text-end fw-bold">Total</td>
+                      <td class="text-end fw-bold">{{ getTotalOrder(order) | number: '1.2-2' }}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     }
@@ -76,14 +119,23 @@ interface Order {
 })
 export class OrderDetails implements OnInit {
   order?: Order;
+  loading = true;
+  error = '';
 
   constructor(private route: ActivatedRoute, private http: HttpClient) {}
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     this.http.get<Order>(`http://localhost:8088/api/orders/${id}`).subscribe({
-      next: (data) => (this.order = data),
-      error: (err) => console.error(err),
+      next: (data) => {
+        this.order = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        this.error = `Could not load order ${id} from order-service.`;
+        this.loading = false;
+        console.error(err);
+      },
     });
   }
 
